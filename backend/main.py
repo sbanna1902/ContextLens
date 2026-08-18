@@ -16,15 +16,17 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS configuration
+# CORS configuration: Allow localhost, all Vercel preview/production domains, and wildcard
 allowed_origins_env = os.getenv("CORS_ORIGINS", "")
 allowed_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
-    "http://localhost:4173"
+    "http://localhost:4173",
+    "https://context-lens-mocha.vercel.app",
+    "https://contextlens.vercel.app"
 ]
-if allowed_origins_env:
+if allowed_origins_env and allowed_origins_env != "*":
     for origin in allowed_origins_env.split(","):
         o = origin.strip()
         if o and o not in allowed_origins:
@@ -33,6 +35,7 @@ if allowed_origins_env:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins if allowed_origins_env != "*" else ["*"],
+    allow_origin_regex=r"https://.*\.vercel\.app|http://localhost:\d+|http://127\.0\.0\.1:\d+",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

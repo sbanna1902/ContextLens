@@ -1,6 +1,17 @@
 import { RepositorySummary, AnalyzeResponse, HealthResponse } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const getApiBase = (): string => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL.replace(/\/+$/, '');
+  }
+  // If hosted on Vercel / non-localhost and no env var provided, fallback to live Render backend
+  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    return 'https://contextlens-1ijs.onrender.com';
+  }
+  return 'http://localhost:8000';
+};
+
+const API_BASE = getApiBase();
 
 export async function fetchHealth(): Promise<HealthResponse> {
   const res = await fetch(`${API_BASE}/api/health`);
