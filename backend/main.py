@@ -38,6 +38,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/", tags=["root"])
+async def root():
+    """Root endpoint welcoming visitors and providing documentation links."""
+    return {
+        "app": "ContextLens API",
+        "status": "online",
+        "documentation": "/docs",
+        "health": "/api/health",
+        "repository": "/api/repository"
+    }
+
 @app.get("/api/health", response_model=HealthResponse, tags=["health"])
 async def health_check():
     """Health check endpoint and LLM status."""
